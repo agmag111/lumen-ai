@@ -1,0 +1,14 @@
+:root {
+  --bg: #07080b;
+  --text: #eef0f6;
+  --muted: #8e95a8;
+  --accent: #8b7bff;
+  --accent-2: #4fd6f0;
+  --line: rgba(255, 255, 255, 0.08);
+  --radius: 16px;
+  --font: "Segoe UI", system-ui, sans-serif;
+  --mono: "Cascadia Code", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; overflow: hidden; }
