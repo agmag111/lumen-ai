@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen — ИИ-ассистент</title>
+<meta name="description" content="Lumen — минималистичный ИИ-ассистент для ПК: текст и веб-поиск без API-ключей. История чатов сохраняется в файлы.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 26 26%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%238b7bff%22/%3E%3Cstop offset=%221%22 stop-color=%22%234fd6f0%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2226%22 height=%2226%22 rx=%227%22 fill=%22url(%23g)%22/%3E%3Ctext x=%2213%22 y=%2217.5%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-size=%2214%22 font-weight=%22700%22 fill=%22%2307080b%22%3EL%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<header class="top">
+  <div class="brand">
+<svg class="mark" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lgm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b7bff"/><stop offset="1" stop-color="#4fd6f0"/></linearGradient></defs><rect width="26" height="26" rx="7" fill="url(#lgm)"/><text x="13" y="17.5" text-anchor="middle" font-family="Segoe UI, Arial" font-size="14" font-weight="700" fill="#07080b">L</text></svg>
+    <span>Lumen</span>
+    <span class="tag">ИИ</span>
+  </div>
+  <div class="top-actions">
+    <button id="btnHistory" class="ghost" type="button" title="Сохранённые чаты">История</button>
+    <button id="btnClear" class="ghost" type="button">Очистить</button>
+    <button id="btnSettings" class="ghost accent" type="button" aria-haspopup="dialog" aria-expanded="false">Настройки</button>
+  </div>
+</header>
+<main class="chat" id="chat">
+  <div class="wrap" id="messages">
+    <section class="welcome" id="welcome">
+<svg class="wordmark" viewBox="0 0 380 96" role="img" aria-label="Lumen AI" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lgw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8b7bff"/><stop offset="1" stop-color="#4fd6f0"/></linearGradient></defs><rect width="380" height="96" rx="14" fill="#0c0e14"/><text x="190" y="58" text-anchor="middle" font-family="Segoe UI, Arial" font-size="40" font-weight="700" fill="url(#lgw)" letter-spacing="1">Lumen AI</text></svg>
+      <h1>Спроси что угодно.<br><span>И получи точный ответ.</span></h1>
+      <p class="lead">Lumen — один ИИ для текста и веб-поиска. Работает без ключей: отвечает через открытый Pollinations или локальный FlowerAI (Qwen2.5‑1.5B на этом ПК). Можно подключить и свой ключ Gemini / Groq / OpenRouter. История чатов сохраняется в файлы.</p>
+      <div class="notice" id="keyNotice">
+        <span>Ключ для <b id="noticeProv">Google Gemini</b> не задан — без него чат не ответит.</span>
+        <button type="button" class="mini" id="noticeOpen">Открыть настройки</button>
+      </div>
+      <div class="chips" id="chips">
+        <button type="button" class="chip" data-prompt="Объясни квантовую запутанность простыми словами, с аналогией из жизни.">Объясни квантовую запутанность простыми словами</button>
+        <button type="button" class="chip" data-prompt="Напиши регулярное выражение на JavaScript для проверки e-mail и разбери его по частям.">Regex для e-mail с разбором</button>
+        <button type="button" class="chip" data-prompt="Составь план изучения английского языка на 30 дней по 20 минут в день.">План английского на 30 дней</button>
+      </div>
+    </section>
+  </div>
+</main>
+<footer class="composer-wrap">
+  <form class="composer" id="composer">
+    <textarea id="input" rows="1" placeholder="Напиши сообщение…" autocomplete="off" aria-label="Сообщение"></textarea>
+    <button id="send" class="send" type="submit" aria-label="Отправить">↑</button>
+  </form>
+  <p class="hint">Enter — отправить · Shift+Enter — перенос строки · <button type="button" id="hintSettings" class="linklike">провайдер и ключ</button></p>
+</footer>
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+  <div class="drawer-head">
+    <h2 id="drawerTitle">Настройки</h2>
+    <button type="button" class="ghost" id="drawerClose">Готово</button>
+  </div>
+  <div class="drawer-body">
+    <div class="field">
+      <span class="lbl">Провайдер</span>
+      <div class="seg" id="provSeg">
+        <button type="button" data-provider="flowerai" aria-pressed="false">FlowerAI · локально</button>
+        <button type="button" data-provider="pollinations" aria-pressed="true">Pollinations · без ключа</button>
+        <button type="button" data-provider="custom" aria-pressed="false">Свой URL · без ключа</button>
+        <button type="button" data-provider="gemini" aria-pressed="false">Google Gemini</button>
+        <button type="button" data-provider="groq" aria-pressed="false">Groq</button>
+        <button type="button" data-provider="openrouter" aria-pressed="false">OpenRouter</button>
+        <button type="button" data-provider="ollama" aria-pressed="false">Ollama · локально</button>
+      </div>
+      <p class="muted" id="provHint" aria-live="polite"></p>
+      <button type="button" class="mini" id="btnCheckFlower" style="display:none; margin-top:4px">Проверить сервер FlowerAI</button>
+    </div>
+    <div class="field" id="keyField">
+      <label for="apiKey">API-ключ</label>
+      <div class="row">
+        <input class="input mono" id="apiKey" type="password" placeholder="AIza…" spellcheck="false" autocomplete="off">
+        <button type="button" class="mini" id="toggleKey" aria-pressed="false">Показать</button>
+      </div>
+      <a class="keylink" id="keyLink" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Получить бесплатный ключ →</a>
+      <p class="muted" id="keyMsg">Ключ хранится только в localStorage этого браузера и отправляется напрямую выбранному провайдеру.</p>
+    </div>
+    <div class="field">
+      <label for="model">Модель</label>
+      <input class="input mono" id="model" list="modelList" placeholder="gemini-2.0-flash" spellcheck="false" autocomplete="off">
+      <datalist id="modelList"></datalist>
+      <p class="muted" id="modelMsg">Можно вписать любую модель провайдера.</p>
+    </div>
+    <div class="field">
+      <label for="baseUrl">Адрес API</label>
+      <input class="input mono" id="baseUrl" spellcheck="false" autocomplete="off">
+      <p class="muted">Обычно менять не нужно. Для Ollama — запусти её с переменной <code>OLLAMA_ORIGINS=*</code>, если браузер блокирует запрос.</p>
+    </div>
+    <div class="field">
+      <label class="check" for="webSearch"><input type="checkbox" id="webSearch" checked> Искать в интернете перед ответом</label>
+      <p class="muted">Параллельный запрос к Wikipedia (RU/EN), DuckDuckGo, Open-Meteo (погода), курсам валют и криптовалют — всё без ключей, с таймаутом ~4.5 с. Найденные факты и ссылки добавляются в контекст ответа.</p>
+    </div>
+    <div class="field">
+      <label for="temp">Температура</label>
+      <div class="slider-row">
+        <input type="range" id="temp" min="0" max="1.5" step="0.05" value="0.7">
+        <span class="val" id="tempVal">0.7</span>
+      </div>
+      <p class="muted">Меньше — точнее и суше, больше — креативнее.</p>
+    </div>
+    <div class="field">
+      <label for="system">Системная инструкция</label>
+      <textarea class="input" id="system" rows="3" spellcheck="false"></textarea>
+    </div>
+    <div class="drawer-note">Ключи берутся только на официальных сайтах провайдеров (ссылка выше). Чат не собирает и не пересылает ваши данные третьим лицам: запрос уходит напрямую на выбранный адрес API.</div>
+  </div>
+  <div class="drawer-foot">
+    <button type="button" class="ghost accent" id="drawerDone">Готово</button>
+  </div>
+</aside>
+<aside class="hist-panel" id="histPanel" role="dialog" aria-label="История чатов" aria-hidden="true">
+  <div class="hist-head">
+    <h2>История чатов</h2>
+    <button type="button" class="mini" id="histExport" style="display:none" title="Скачать все чаты в файл .json">Экспорт</button>
+    <button type="button" class="mini" id="histImport" style="display:none" title="Загрузить чаты из файла .json">Импорт</button>
+    <button type="button" class="mini" id="histNew">+ Новый</button>
+    <button type="button" class="ghost" id="histClose">Закрыть</button>
+  </div>
+  <input type="file" id="histImportFile" accept="application/json,.json" style="display:none">
+  <div class="hist-list" id="histList"></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+<script src="app-providers.js"></script>
+<script src="app-history.js"></script>
+</body>
+</html>
